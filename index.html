@@ -384,6 +384,41 @@ h3.sub{font-size:22px;letter-spacing:.06em;margin:56px 0 8px}
 .member-cta{margin-top:36px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
 .member-cta .line-note{margin:0}
 
+/* ---------- legal ---------- */
+.legal-sec{background:linear-gradient(180deg,var(--ivory) 0%,var(--ivory-dim) 100%)}
+.legal-sec .lead{margin-top:20px;color:var(--text-soft);font-size:15.5px}
+.legal-date{margin:16px 0 0;font-size:13.5px;color:var(--text-soft);letter-spacing:.06em}
+.legal-list{margin-top:48px;border-top:2px solid var(--wine)}
+.legal-item{border-bottom:1px solid var(--line-light);scroll-margin-top:110px}
+.legal-item summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:20px;padding:24px 44px 24px 4px;position:relative;min-height:64px}
+.legal-item summary::-webkit-details-marker{display:none}
+.legal-item summary::after{content:"+";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-family:var(--latin);font-size:24px;color:var(--wine);transition:transform .2s}
+.legal-item[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+.legal-item summary:active{transform:translateY(1px)}
+.legal-item summary:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+.legal-item .l-no{font-family:var(--latin);font-size:12px;letter-spacing:.24em;color:#7D6228;flex-shrink:0}
+.legal-item .l-title{font-family:var(--serif);font-size:clamp(18px,2.6vw,22px);letter-spacing:.06em;line-height:1.5}
+.legal-body{padding:4px 4px 36px 52px;max-width:52em;color:var(--text-soft);font-size:15px}
+.legal-body p{margin:0 0 16px}
+.legal-body p:last-child{margin-bottom:0}
+.legal-body h4{font-size:16.5px;letter-spacing:.06em;color:var(--wine);margin:28px 0 10px}
+.legal-body h4:first-child{margin-top:0}
+.legal-body ul{margin:0 0 16px;padding-left:1.4em}
+.legal-body li{margin:0 0 8px}
+.legal-body li:last-child{margin-bottom:0}
+.legal-body a{color:var(--wine);font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere}
+.legal-body strong{color:var(--text)}
+.legal-facts{margin:0 0 8px;border-top:1px solid var(--line-light)}
+.legal-facts .row{display:grid;grid-template-columns:190px 1fr;gap:20px;padding:14px 0;border-bottom:1px solid var(--line-light)}
+.legal-facts dt{font-size:13.5px;letter-spacing:.1em;color:var(--wine);padding-top:2px}
+.legal-facts dd{margin:0;color:var(--text)}
+@media (max-width:760px){
+  .legal-item{scroll-margin-top:150px}
+  .legal-item summary{gap:14px;padding:20px 40px 20px 2px}
+  .legal-body{padding:2px 2px 32px}
+  .legal-facts .row{grid-template-columns:112px 1fr;gap:14px}
+}
+
 /* ---------- footer ---------- */
 footer{background:var(--ink-deep);color:var(--gold-pale);padding:64px 0 calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .foot-in{display:flex;justify-content:space-between;gap:40px;flex-wrap:wrap;align-items:flex-start}
@@ -396,7 +431,9 @@ footer nav a{color:var(--gold-pale);text-decoration:none;font-size:13px;padding:
 footer nav a:hover{color:#fff}
 .legal{margin-top:40px;padding-top:24px;border-top:1px solid var(--line-dark)}
 .legal h4{font-size:13px;letter-spacing:.2em;color:var(--gold);font-family:var(--sans);font-weight:700}
-.legal ul{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 0;padding:0;list-style:none;font-size:12.5px;color:rgba(232,217,184,.85)}
+.legal ul{display:flex;flex-wrap:wrap;gap:4px 28px;margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:rgba(232,217,184,.85)}
+.legal ul a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+.legal ul a:hover{color:#fff;text-decoration:underline}
 .copy{margin-top:32px;font-size:12px;letter-spacing:.1em;color:rgba(232,217,184,.75)}
 
 /* ---------- mobile LINE bar ---------- */
@@ -1063,6 +1100,202 @@ footer nav a:hover{color:#fff}
     </div>
   </section>
 
+  <!-- ===== 法務・利用条件 ===== -->
+  <section id="legal" class="legal-sec" aria-label="法務・利用条件">
+    <div class="wrap">
+      <p class="eyebrow reveal">LEGAL</p>
+      <h2 class="reveal">法務・利用条件</h2>
+      <p class="lead reveal">鳳禮零七 公式サイトおよび個人鑑定のご利用にあたっての条件をまとめています。ご予約の前に、各項目を開いてご確認ください。</p>
+      <p class="legal-date reveal">制定日：2026年12月22日</p>
+
+      <div class="legal-list reveal">
+
+        <details class="legal-item" id="legal-tokushoho">
+          <summary><span class="l-no">01</span><span class="l-title">特定商取引法に基づく表記</span></summary>
+          <div class="legal-body">
+            <dl class="legal-facts">
+              <div class="row"><dt>販売事業者</dt><dd>鳳禮零七（うやまい れな）</dd></div>
+              <div class="row"><dt>運営者</dt><dd>鳳禮零七（うやまい れな）</dd></div>
+              <div class="row"><dt>所在地</dt><dd>請求があった場合、遅滞なく開示します。</dd></div>
+              <div class="row"><dt>電話番号</dt><dd>請求があった場合、遅滞なく開示します。</dd></div>
+              <div class="row"><dt>お問い合わせ</dt><dd>鳳禮零七 公式LINE <a href="https://lin.ee/RoF1IAT" target="_blank" rel="noopener">@298qcbty</a>／メール <a href="mailto:07chanrena@gmail.com">07chanrena@gmail.com</a></dd></div>
+              <div class="row"><dt>販売価格</dt><dd>個人鑑定料金（税込）：10分 2,000円／15分 3,000円／20分 4,000円／30分 6,000円／60分 12,000円。延長は10分ごとに2,000円（税込）です。出演店舗での鑑定料金は、店舗ごとのご案内によります。</dd></div>
+              <div class="row"><dt>商品代金以外の必要料金</dt><dd>対面場所までの交通費、オンラインでご利用の場合の通信料等は、ご利用者のご負担となります。</dd></div>
+              <div class="row"><dt>お支払い方法・時期</dt><dd>予約確定時にご案内します。</dd></div>
+              <div class="row"><dt>役務の提供時期</dt><dd>予約が確定した日時に鑑定を実施します。</dd></div>
+              <div class="row"><dt>キャンセル・返金</dt><dd>本ページの「キャンセルポリシー」「返金規定」および予約時のご案内によります。</dd></div>
+            </dl>
+            <p>出演店舗で鑑定を受ける場合は、各店舗の規定・ご案内が適用される場合があります。</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-privacy">
+          <summary><span class="l-no">02</span><span class="l-title">プライバシーポリシー</span></summary>
+          <div class="legal-body">
+            <p>鳳禮零七（以下「当方」といいます）は、ご利用者の個人情報を、関係法令および本ポリシーに従って適切に取り扱います。</p>
+            <h4>取得する情報</h4>
+            <ul>
+              <li>公式LINE等でのお問い合わせ・ご予約の際にご提供いただく表示名、ご連絡内容、相談内容</li>
+              <li>メールでご連絡いただく際のメールアドレスおよび本文</li>
+              <li>ご感想フォームへご回答いただく内容</li>
+              <li>鑑定の実施にあたって、ご利用者が任意にご提供くださる情報</li>
+            </ul>
+            <h4>利用目的</h4>
+            <ul>
+              <li>ご予約の受付、鑑定の実施、日程調整その他の連絡のため</li>
+              <li>お問い合わせへの回答のため</li>
+              <li>お客様の声の掲載可否の確認および掲載のため（掲載は、ご本人の同意と内容確認を経て行います）</li>
+              <li>サービスの維持・改善のため</li>
+            </ul>
+            <h4>第三者提供</h4>
+            <p>法令に基づく場合を除き、ご本人の同意なく個人情報を第三者に提供しません。</p>
+            <h4>外部サービスの利用</h4>
+            <p>連絡・予約受付・ご感想の受付等にあたり、LINE、Googleフォーム等の外部サービスを利用する場合があります。各外部サービスにおける情報の取り扱いは、当該サービスの規約・ポリシーによります。</p>
+            <h4>保存期間</h4>
+            <p>取得した情報は、利用目的の達成に必要な期間保存し、その後は適切な方法で削除します。</p>
+            <h4>開示・訂正・削除等のご請求</h4>
+            <p>ご本人の個人情報の開示、訂正、削除等をご希望の場合は、本ページの「問い合わせ窓口」からご連絡ください。ご本人であることを確認のうえ、法令に従って対応します。</p>
+            <h4>本ポリシーの変更</h4>
+            <p>本ポリシーは、必要に応じて変更する場合があります。変更後の内容は、本サイトへの掲載をもって効力を生じます。</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-terms">
+          <summary><span class="l-no">03</span><span class="l-title">利用規約</span></summary>
+          <div class="legal-body">
+            <h4>第1条（適用）</h4>
+            <p>本規約は、鳳禮零七 公式サイトの利用および個人鑑定の申込み・利用に関する条件を定めるものです。ご利用者は、本規約に同意のうえでご利用ください。</p>
+            <h4>第2条（鑑定の性質）</h4>
+            <p>鑑定は、タロット、ルノルマンカード、オラクルカード等を用いて状況や気持ちを読み解き、ご利用者がご自身の意思で選択するための参考を提供するものです。未来の保証や願い・成就の断定はいたしません。</p>
+            <h4>第3条（申込みと予約の確定）</h4>
+            <p>個人鑑定の申込みは、鳳禮零七 公式LINEを中心に受け付けます。鑑定時間、日時、対面場所またはオンライン鑑定の方法、お支払い方法・時期、キャンセルに関する条件等をご案内し、内容にご同意いただいたうえで予約を確定します。</p>
+            <h4>第4条（料金）</h4>
+            <p>個人鑑定料金は、本サイトに表示する金額（税込）とします。延長料金は10分ごとに2,000円（税込）です。お支払い方法および時期は、予約確定時にご案内します。</p>
+            <h4>第5条（禁止事項）</h4>
+            <ul>
+              <li>虚偽の申告、なりすまし、その他不正な行為</li>
+              <li>鑑定の進行や他のご利用者を妨げる行為</li>
+              <li>事前の確認なく鑑定を録音・撮影し、公開または転載する行為</li>
+              <li>法令または公序良俗に反する行為</li>
+            </ul>
+            <h4>第6条（日程の変更・中止）</h4>
+            <p>体調不良、災害、その他やむを得ない事情により、鑑定の日程変更または中止をお願いする場合があります。その場合は、できる限り速やかにご連絡し、日程の再調整等についてご相談します。</p>
+            <h4>第7条（出演店舗での鑑定）</h4>
+            <p>出演店舗で鑑定を受ける場合は、各店舗の規定・ご案内が適用される場合があります。</p>
+            <h4>第8条（規約の変更）</h4>
+            <p>本規約は、必要に応じて変更する場合があります。変更後の内容は、本サイトへの掲載をもって効力を生じます。</p>
+            <h4>第9条（準拠法・協議）</h4>
+            <p>本規約の解釈は日本法によります。本サイトまたは鑑定に関して疑義が生じた場合は、当方とご利用者との間で誠実に協議して解決を図ります。</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-cancel">
+          <summary><span class="l-no">04</span><span class="l-title">キャンセルポリシー</span></summary>
+          <div class="legal-body">
+            <p>ご予約の変更・キャンセルをご希望の場合は、鳳禮零七 公式LINEへ、できるだけお早めにご連絡ください。</p>
+            <p>キャンセルに関する条件は、予約確定時にご案内します。ご予約の際にご確認ください。</p>
+            <p>連絡のないままのキャンセルが繰り返された場合は、今後のご予約をお受けできない場合があります。</p>
+            <p>当方の事情により日程の変更または中止をお願いする場合は、できる限り速やかにご連絡し、日程の再調整等についてご相談します。</p>
+            <p>出演店舗でのご予約の変更・キャンセルは、各店舗の規定・ご案内によります。</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-refund">
+          <summary><span class="l-no">05</span><span class="l-title">返金規定</span></summary>
+          <div class="legal-body">
+            <p>返金に関する条件および手続きは、予約確定時のご案内によります。鑑定開始後の返金についても、予約時のご案内に従います。</p>
+            <p>当方の事情により鑑定を実施できない場合は、日程の再調整を含め、個別にご案内します。</p>
+            <p>返金についてご不明な点がある場合は、ご予約の際にご確認ください。出演店舗でお支払いいただいた鑑定については、各店舗の規定・ご案内によります。</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-disclaimer">
+          <summary><span class="l-no">06</span><span class="l-title">免責事項</span></summary>
+          <div class="legal-body">
+            <ul>
+              <li>鑑定は、ご利用者の意思決定の参考として提供するものであり、鑑定結果や未来の出来事を保証するものではありません。最終的な判断と行動は、ご利用者ご自身の責任で行ってください。</li>
+              <li>鑑定は、医療、法律、税務その他の専門家による助言・判断の代替ではありません。専門的な判断が必要な事項については、各専門家へご相談ください。</li>
+              <li>本サイトの情報は、正確性の維持に努めますが、その完全性・最新性を保証するものではありません。出演日程等は変更になる場合がありますので、ご来店・ご予約の前に最新情報をご確認ください。</li>
+              <li>本サイトからリンクする外部サイトの内容およびその利用により生じた損害について、当方は責任を負いません。</li>
+              <li>システムの障害、災害、その他やむを得ない事情により、本サイトの全部または一部の提供を中断する場合があります。</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-personal-info">
+          <summary><span class="l-no">07</span><span class="l-title">個人情報の取り扱い</span></summary>
+          <div class="legal-body">
+            <p>ご相談内容の秘密は厳守し、法令に基づく場合を除き、ご本人の許可なく第三者へお伝えすることはありません。</p>
+            <p>鑑定にあたり本名をお伝えいただく必要はありません。呼びやすいお名前でお話しいただけます。</p>
+            <p>お客様の声は、ご本人の同意と内容確認を経て掲載します。ご感想フォームの回答は、掲載可否の確認および管理のために蓄積します。掲載後の削除をご希望の場合は、「問い合わせ窓口」からご連絡ください。</p>
+            <p>取得した個人情報は、予約対応、鑑定の実施、ご連絡、口コミ掲載の確認等、利用目的の達成に必要な期間保存します。開示、訂正、削除等のご請求は、「問い合わせ窓口」で受け付けます。</p>
+            <p>個人情報の取り扱いの詳細は、本ページの「プライバシーポリシー」をご確認ください。</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-minor">
+          <summary><span class="l-no">08</span><span class="l-title">未成年者の利用条件</span></summary>
+          <div class="legal-body">
+            <p>未成年者の方が個人鑑定をお申し込みの場合は、保護者の同意が必要です。</p>
+            <p>保護者の同意を確認できない場合は、鑑定をお受けできない場合があります。</p>
+            <p>出演店舗で鑑定を受ける場合は、各店舗が定める年齢等の利用条件にも従ってください。</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-refused">
+          <summary><span class="l-no">09</span><span class="l-title">鑑定を受け付けられない相談内容</span></summary>
+          <div class="legal-body">
+            <p>次のようなご相談は、鑑定をお受けできません。</p>
+            <ul>
+              <li>医療上の診断・治療など、専門家の判断が必要な事項について断定を求めるご相談</li>
+              <li>法律、税務その他の専門的判断について断定を求めるご相談</li>
+              <li>他者の不幸や危害を願うご相談</li>
+              <li>犯罪その他の違法行為を助長するご相談</li>
+              <li>特定の人物への嫌がらせ等を助長するご相談</li>
+              <li>未来の結果の保証や、相手の意思を無理に変えることを求めるご相談</li>
+            </ul>
+            <p>悩みそのものは、そのままお話しいただけます。心身の不調については、専門機関へのご相談をおすすめする場合があります。</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-copyright">
+          <summary><span class="l-no">10</span><span class="l-title">著作権表記</span></summary>
+          <div class="legal-body">
+            <p>本サイトに掲載する文章、画像、ロゴその他のコンテンツの著作権は、鳳禮零七または正当な権利者に帰属します。</p>
+            <p>法令で認められる引用等の範囲を超えて、無断で転載、複製、改変、商用利用等を行うことはできません。引用の際は、出典を明記してください。</p>
+            <p>© 鳳禮零七 / UYAMAI RENA</p>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-operator">
+          <summary><span class="l-no">11</span><span class="l-title">運営者情報</span></summary>
+          <div class="legal-body">
+            <dl class="legal-facts">
+              <div class="row"><dt>運営者</dt><dd>鳳禮零七（うやまい れな／UYAMAI RENA）</dd></div>
+              <div class="row"><dt>活動内容</dt><dd>占い鑑定（タロット、ルノルマンカード、オラクルカード等）、執筆、イベント出演等</dd></div>
+              <div class="row"><dt>所在地・電話番号</dt><dd>請求があった場合、遅滞なく開示します。</dd></div>
+              <div class="row"><dt>お問い合わせ</dt><dd>鳳禮零七 公式LINE <a href="https://lin.ee/RoF1IAT" target="_blank" rel="noopener">@298qcbty</a>／メール <a href="mailto:07chanrena@gmail.com">07chanrena@gmail.com</a></dd></div>
+            </dl>
+          </div>
+        </details>
+
+        <details class="legal-item" id="legal-contact">
+          <summary><span class="l-no">12</span><span class="l-title">問い合わせ窓口</span></summary>
+          <div class="legal-body">
+            <dl class="legal-facts">
+              <div class="row"><dt>公式LINE</dt><dd><a href="https://lin.ee/RoF1IAT" target="_blank" rel="noopener">鳳禮零七 公式LINE @298qcbty</a>（個人鑑定の予約受付・お知らせ）</dd></div>
+              <div class="row"><dt>メール</dt><dd><a href="mailto:07chanrena@gmail.com">07chanrena@gmail.com</a>（事業・メディア等のお問い合わせ）</dd></div>
+            </dl>
+            <p>個人鑑定のご予約や日別の依頼状況については、前日までにお問い合わせください。当日の場合は、鑑定に入っている間は応答できない場合がありますのでご了承ください。</p>
+            <p>各出演店舗での鑑定に関するご予約・お問い合わせは、各店舗の予約ページ・公式プロフィールからお願いいたします。</p>
+            <p>個人情報の開示・訂正・削除等のご請求も、上記の窓口で受け付けます。</p>
+          </div>
+        </details>
+
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <footer>
@@ -1084,20 +1317,20 @@ footer nav a:hover{color:#fff}
       </nav>
     </div>
     <div class="legal">
-      <h4>法務・利用条件（公開前に整備）</h4>
+      <h4>法務・利用条件</h4>
       <ul>
-        <li>特定商取引法に基づく表記</li>
-        <li>プライバシーポリシー</li>
-        <li>利用規約</li>
-        <li>キャンセルポリシー</li>
-        <li>返金規定</li>
-        <li>免責事項</li>
-        <li>個人情報の取り扱い</li>
-        <li>未成年者の利用条件</li>
-        <li>鑑定を受け付けられない相談内容</li>
-        <li>著作権表記</li>
-        <li>運営者情報</li>
-        <li>問い合わせ窓口</li>
+        <li><a href="#legal-tokushoho">特定商取引法に基づく表記</a></li>
+        <li><a href="#legal-privacy">プライバシーポリシー</a></li>
+        <li><a href="#legal-terms">利用規約</a></li>
+        <li><a href="#legal-cancel">キャンセルポリシー</a></li>
+        <li><a href="#legal-refund">返金規定</a></li>
+        <li><a href="#legal-disclaimer">免責事項</a></li>
+        <li><a href="#legal-personal-info">個人情報の取り扱い</a></li>
+        <li><a href="#legal-minor">未成年者の利用条件</a></li>
+        <li><a href="#legal-refused">鑑定を受け付けられない相談内容</a></li>
+        <li><a href="#legal-copyright">著作権表記</a></li>
+        <li><a href="#legal-operator">運営者情報</a></li>
+        <li><a href="#legal-contact">問い合わせ窓口</a></li>
       </ul>
     </div>
     <p class="copy">© 鳳禮零七 / UYAMAI RENA</p>
@@ -1315,6 +1548,21 @@ footer nav a:hover{color:#fff}
       renderDetailLinks(d.getAttribute('data-detail')||'');
     });
   });
+
+  // Legal: footer links open the target item before jumping to it
+  function openLegalFromHash(){
+    if(!location.hash) return;
+    var target=document.querySelector(location.hash);
+    if(target&&target.classList.contains('legal-item')) target.open=true;
+  }
+  document.querySelectorAll('footer .legal a[href^="#legal-"]').forEach(function(a){
+    a.addEventListener('click',function(){
+      var target=document.querySelector(a.getAttribute('href'));
+      if(target) target.open=true;
+    });
+  });
+  window.addEventListener('hashchange',openLegalFromHash);
+  openLegalFromHash();
 
   // Quiet scroll reveal
   var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
