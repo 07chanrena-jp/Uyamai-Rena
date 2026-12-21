@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<!--
+  口コミ全文の別掲載箇所（検索に引っかからないようにするための分離ページ）。
+  本番ホスティングでは、公式サイト本体とは別の独立URL（例: /voice/）に置き、
+  このページだけに meta robots noindex,nofollow を付け、robots.txt で Disallow し、
+  サイトマップから除外する構成が前提。本体からのリンクには rel="nofollow" を付ける。
+  このプロトタイプでは assets/voice.html として分離し、同じ meta を付けている。
+
+  公開／非公開フラグ連携（2026-12-22 本人指示）:
+  - 管理スプレッドシート（IDは非公開の運用メモ側で管理）の
+    「口コミ蓄積データ」に公開フラグ列がある。既存74件は全て「公開」、新規フォーム回答は
+    「非公開」で入り、内容確認・承認後に「公開」へ変える運用。
+  - 「公開用（HP連携）」タブが公開フラグ「公開」の行だけを FILTER で自動抽出する。
+    このページの一覧は、その公開用タブを書き出した public_reviews.json
+    （タイトル／ご感想／掲載名／投稿日時、投稿日時の新しい順）から生成している。
+    件数表示も公開件数（現在74件）に合わせる。
+  - 本番では、公開用タブ（または Apps Script で公開行だけを返すエンドポイント）を
+    HPが読み、フラグ変更がそのまま表示に反映される形にする。
+  - 非公開行を含むシート全体（「口コミ蓄積データ」タブ）を公開共有しないこと。
+    HPへ渡すのは公開行だけに限定する。
+-->
+<meta name="robots" content="noindex, nofollow, nosnippet, noarchive">
+<meta name="googlebot" content="noindex, nofollow, nosnippet, noarchive">
+<link rel="icon" type="image/webp" href="logo_phoenix.webp">
+<title>お客様の声｜鳳禮零七 公式サイト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Shippori+Mincho+B1:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<script>document.documentElement.className += ' js';</script>
+<style>
+/* 鳳禮零七: wine red / bordeaux x gold（本体と共通のトークン）
+   ivory #F7F1E6 / text #3A0D16 (14.95) / wine #6B1220 (10.78) / gold #C9A86A
+   余白は8pxスケール、本文16px・行間2.0、左揃えの軸、幅は読みやすい780px */
+:root{
+  --ink-dark:#2A0810; --ink-deep:#1E050B;
+  --wine:#6B1220; --wine-bright:#8E1B2E; --crimson:#A61E33;
+  --ivory:#F7F1E6; --gold:#C9A86A; --gold-pale:#E8D9B8;
+  --text:#3A0D16; --text-soft:#6B4650;
+  --line-dark:rgba(201,168,106,.34); --line-light:rgba(107,18,32,.22);
+  --serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --sans:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+  --latin:"Cinzel",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);color:var(--text);background:var(--ivory);line-height:1.8;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+::selection{background:var(--wine);color:var(--ivory)}
+.wrap{max-width:780px;margin:0 auto;padding:0 24px}
+
+header{position:sticky;top:0;z-index:40;background:rgba(30,5,11,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-dark)}
+.header-in{max-width:780px;margin:0 auto;padding:8px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.back{color:var(--gold-pale);text-decoration:none;font-size:13.5px;letter-spacing:.06em;min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:6px 4px;border-radius:2px;transition:color .2s,background .2s,transform .12s;touch-action:manipulation}
+.back:hover{color:#fff;background:rgba(201,168,106,.14)}
+.back:active,.back.pressed{transform:translateY(1px)}
+.brand{font-family:var(--serif);font-weight:700;font-size:18px;letter-spacing:.18em;color:var(--ivory);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:10px}
+.brand .brand-logo{height:38px;width:auto}
+
+.hero{background:linear-gradient(160deg,#380B16 0%,var(--ink-dark) 55%,var(--ink-deep) 100%);color:var(--ivory);padding:64px 0 56px}
+.eyebrow{font-family:var(--latin);font-size:11px;letter-spacing:.42em;color:var(--gold);margin:0 0 16px;display:flex;align-items:center;gap:16px}
+.eyebrow::after{content:"";height:1px;width:64px;background:var(--gold)}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(28px,5vw,40px);letter-spacing:.06em;line-height:1.45;margin:0;color:#FFF9EE}
+.hero .intro{margin:24px 0 0;max-width:40em;color:#F1E6D2;font-size:15.5px}
+.hero .count{margin:20px 0 0;font-size:13px;letter-spacing:.14em;color:var(--gold-pale)}
+
+main{padding:24px 0 8px}
+.voice-item{padding:36px 0 32px;border-bottom:1px solid var(--line-light)}
+.voice-item:first-child{padding-top:40px}
+html.js .voice-item.folded{display:none}
+.voice-item.shown{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.v-no{font-family:var(--latin);font-size:12px;letter-spacing:.3em;color:var(--gold);margin:0}
+.v-title{font-family:var(--serif);font-weight:600;font-size:20px;letter-spacing:.04em;line-height:1.6;color:var(--wine);margin:10px 0 0}
+.v-body{margin-top:16px;font-size:16px;line-height:2}
+.v-body p{margin:0 0 14px}
+.v-body p:last-child{margin-bottom:0}
+.v-meta{margin:20px 0 0;font-size:12.5px;letter-spacing:.14em;color:var(--text-soft)}
+
+.more-area{padding:40px 0 64px;text-align:left}
+.more-btn{appearance:none;background:transparent;border:1px solid var(--wine);color:var(--wine);font-family:inherit;font-size:14.5px;font-weight:700;letter-spacing:.08em;min-height:52px;padding:14px 36px;cursor:pointer;border-radius:2px;transition:background .18s,color .18s,transform .12s;touch-action:manipulation}
+.more-btn:hover{background:var(--wine);color:#FFF8EC}
+.more-btn:active,.more-btn.pressed{transform:translateY(1px) scale(.99)}
+.more-status{margin:16px 0 0;font-size:13px;letter-spacing:.1em;color:var(--text-soft)}
+.end-note{font-family:var(--serif);font-size:16px;letter-spacing:.05em;color:var(--wine);margin:0}
+.end-note:focus{outline:none}
+
+/* ---------- ご感想を書く（簡易入力フォーム） ---------- */
+.write-form{border-top:2px solid var(--wine);padding:48px 0 72px}
+.write-form h2{font-family:var(--serif);font-weight:600;font-size:clamp(24px,4vw,32px);letter-spacing:.06em;line-height:1.45;margin:0;color:var(--text)}
+.write-lead{margin:16px 0 0;max-width:40em;color:var(--text-soft);font-size:15px}
+.write-lead b{color:var(--wine)}
+.field{margin-top:32px}
+.field label{display:block;font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--wine)}
+.field label .req{font-size:11px;letter-spacing:.14em;color:#FFF8EC;background:var(--crimson);border-radius:999px;padding:2px 9px;margin-left:10px;vertical-align:2px}
+.field .hint{margin:6px 0 0;font-size:13px;color:var(--text-soft)}
+.field input[type="text"],.field select,.field textarea{
+  display:block;width:100%;margin-top:12px;padding:14px 16px;min-height:52px;
+  font-family:inherit;font-size:16px;line-height:1.7;color:var(--text);
+  background:#fff;border:1px solid var(--line-light);border-radius:2px;
+  transition:border-color .18s,box-shadow .18s}
+.field textarea{min-height:168px;resize:vertical}
+.field input[type="text"]:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:var(--wine);box-shadow:0 0 0 3px rgba(201,168,106,.45)}
+.field [aria-invalid="true"]{border-color:var(--crimson)}
+.field-error{display:none;margin:10px 0 0;font-size:13.5px;font-weight:700;color:var(--crimson)}
+.field-error.show{display:block}
+.consent{margin-top:36px;border:1px solid var(--line-light);background:rgba(255,255,255,.45);padding:20px 22px}
+.consent label{display:flex;gap:14px;align-items:flex-start;cursor:pointer;font-size:14.5px;line-height:1.75}
+.consent input[type="checkbox"]{width:22px;height:22px;flex-shrink:0;margin:3px 0 0;accent-color:var(--wine);cursor:pointer}
+.consent .field-error{margin-left:36px}
+.submit-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:36px;min-height:56px;padding:15px 40px;width:100%;
+  background:var(--wine);color:#FFF8EC;border:1px solid var(--wine);border-radius:2px;
+  font-family:inherit;font-size:15.5px;font-weight:700;letter-spacing:.06em;cursor:pointer;
+  transition:background .18s,transform .12s,opacity .18s;touch-action:manipulation}
+.submit-btn:hover:not(:disabled){background:var(--wine-bright)}
+.submit-btn:active:not(:disabled),.submit-btn.pressed:not(:disabled){transform:translateY(1px) scale(.99)}
+.submit-btn:disabled{opacity:.55;cursor:default}
+.form-status{display:none;margin-top:28px;padding:22px 24px;font-size:15px;line-height:1.8}
+.form-status.show{display:block}
+.form-status.ok{border:1px solid var(--gold);background:rgba(232,217,184,.35);color:var(--text)}
+.form-status.ok b{font-family:var(--serif);color:var(--wine);letter-spacing:.04em}
+.form-status.ng{border:1px solid var(--crimson);background:rgba(166,30,51,.06);color:var(--crimson);font-weight:700}
+
+footer{background:var(--ink-deep);color:var(--gold-pale);padding:56px 0 calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+footer .f-brand{font-family:var(--serif);font-size:22px;letter-spacing:.2em;color:#FFF9EE}
+footer .f-latin{font-family:var(--latin);font-size:10px;letter-spacing:.4em;color:var(--gold);margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 28px;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:.05em;border-radius:2px;transition:transform .12s ease,background .2s,border-color .2s,color .2s;touch-action:manipulation}
+.btn:active,.btn.pressed{transform:translateY(1px) scale(.99)}
+.btn-ghost{background:transparent;color:var(--gold-pale);border:1px solid var(--line-dark);margin-top:28px}
+.btn-ghost:hover{border-color:var(--gold);color:#fff}
+.btn .arr{font-family:var(--latin);font-weight:400}
+.copy{margin-top:36px;font-size:12px;letter-spacing:.1em;color:rgba(232,217,184,.75)}
+
+@media (max-width:760px){
+  .wrap{padding:0 20px}
+  .header-in{padding:6px 16px}
+  .hero{padding:48px 0 44px}
+  .voice-item{padding:32px 0 28px}
+  .v-title{font-size:18.5px}
+  .more-btn{width:100%}
+  .btn-ghost{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .voice-item.shown{animation:none}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <a class="back" href="../index.html"><span aria-hidden="true">←</span> 公式サイトへ戻る</a>
+    <a class="brand" href="../index.html" aria-label="鳳禮零七 公式サイトへ戻る"><img class="brand-logo" src="logo_phoenix.webp" alt="鳳禮零七 ロゴ" width="760" height="1116">鳳禮零七</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">VOICES</p>
+    <h1>お客様の声</h1>
+    <p class="intro">鑑定を受けてくださった方からいただいたご感想をご紹介しています。</p>
+    <p class="count">全74件・新しい順</p>
+  </div>
+</div>
+
+<main data-nosnippet>
+  <div class="wrap">
+    <!-- 一覧は公開フラグ「公開」の行だけ（public_reviews.json）から生成。
+         非公開の行はここに含めない。最初20件＋「もっと見る」で追加表示。 -->
+    <div id="voiceList">
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">01</p>
+        <h2 class="v-title">彼の本心が丸見え！先生の驚異の洞察力</h2>
+        <div class="v-body">
+          <p>復縁を見てもらいましたが全部彼の考えてそうな事でびっくりしました。短い時間でも情報量がすごいです！今回も楽しかったですまた行きます！</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年10月9日 20:25</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">02</p>
+        <h2 class="v-title">可憐でセクシーな先生との特別な時間</h2>
+        <div class="v-body">
+          <p>以前、一度鑑定をお願いしました。</p>
+          <p>とても可愛らしくセクシーな先生で素敵でした！お話もとてもテンポよく、またお願いしたいです！</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年10月4日 14:40</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">03</p>
+        <h2 class="v-title">凄さ実感！先生の的確リーディング</h2>
+        <div class="v-body">
+          <p>凄いの一言です</p>
+          <p>カードでどんどん読んでくれます</p>
+          <p>凄い先生見つけちゃいました!!</p>
+        </div>
+        <p class="v-meta">女性 48歳 ／ 2026年10月1日 13:20</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">04</p>
+        <h2 class="v-title">寄り添う温かな言葉に心救われる時間</h2>
+        <div class="v-body">
+          <p>いつも信頼性の高いメッセージに後押しして頂いています。ありがとうございます。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年9月23日 10:37</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">05</p>
+        <h2 class="v-title">やっぱり先生は鑑定が早い！！素晴らしい！</h2>
+        <div class="v-body">
+          <p>先生に久しぶりにお会いできて</p>
+          <p>よかった😊</p>
+          <p>やっぱり先生は鑑定が早い！！素晴らしい！</p>
+          <p>彼はいつになったら…✨✨連絡してきますかね。</p>
+          <p>また、伺います。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年9月18日 19:10</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">06</p>
+        <h2 class="v-title">優しい鑑定で心が癒やされる時間を</h2>
+        <div class="v-body">
+          <p>たまに電話鑑定でお世話に、なってます</p>
+          <p>タイミングがあわずまた先生にいやされたいと</p>
+          <p>おもっています。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年9月18日 18:18</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">07</p>
+        <h2 class="v-title">自分の属性に合う神社がズバリ判明！</h2>
+        <div class="v-body">
+          <p>この間は2日に渡り鑑定ありがとうございました。</p>
+          <p>自分の属性と合う神社があるって言っていたので調べてみたら不動堂が自分の属性でびっくりしました</p>
+          <p>でも大好きな箱根神社と先生が言っていた花園神社は違ったそうで少し悲しい気持ちです笑</p>
+          <p>またお願いします</p>
+        </div>
+        <p class="v-meta">女性 27歳 ／ 2026年9月16日 14:26</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">08</p>
+        <h2 class="v-title">細部まで的確な鑑定に驚きました</h2>
+        <div class="v-body">
+          <p>先生からかなり緻密なメッセージを頂いています。細部にわたり的確な内容です。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年9月15日 6:11</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">09</p>
+        <h2 class="v-title">温かな鑑定で心が軽くなるひととき</h2>
+        <div class="v-body">
+          <p>鑑定ありがとうございました</p>
+        </div>
+        <p class="v-meta">女性 27歳 ／ 2026年9月14日 17:13</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">10</p>
+        <h2 class="v-title">驚きの的中率！先生の鑑定力</h2>
+        <div class="v-body">
+          <p>以前占っていただいたことが当たっておりました！</p>
+          <p>またよろしくお願いいたします。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年9月13日 18:42</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">11</p>
+        <h2 class="v-title">優しさと鋭さが心に響く鑑定体験</h2>
+        <div class="v-body">
+          <p>いつも優しく時には厳しく鋭い鑑定ありがとうございます</p>
+          <p>とても励みにしています。またよろしくお願いします</p>
+        </div>
+        <p class="v-meta">男性 ／ 2026年9月8日 13:25</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">12</p>
+        <h2 class="v-title">的中率抜群！先生の驚き鑑定</h2>
+        <div class="v-body">
+          <p>先生の</p>
+          <p>鑑定はいつも的中🎯します。</p>
+          <p>優しい先生で、素敵です</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年9月8日 12:27</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">13</p>
+        <h2 class="v-title">丁寧な鑑定で安心して相談できました</h2>
+        <div class="v-body">
+          <p>元彼との復縁について詳しく見てもらいました！とても楽しかったですまた来ます！</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年8月14日 19:16</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">14</p>
+        <h2 class="v-title">てきぱき鑑定で悩みを一気に解消！</h2>
+        <div class="v-body">
+          <p>てきぱきさくさくな鑑定。リーディングも早いしトークも抜群！！ 有益な時間を有り難うございました！</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年8月13日 17:35</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">15</p>
+        <h2 class="v-title">ズバリ当たる！先生の的確鑑定体験</h2>
+        <div class="v-body">
+          <p>サクサクとカードを引きながら、お伝えしていないのにパートナーのことや今おかれている状況をすらすら言われてびっくり。</p>
+          <p>すごく視えてて、腑に落ちることばかり。</p>
+          <p>アドバイスも頂き、気持ちがとても前向きになりました。本当に見て頂いた良かったです。過去ナンバー１の占い師さんでした。また見て欲しいです。有難うございました。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年8月13日 17:32</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">16</p>
+        <h2 class="v-title">細やかな心配りに癒される鑑定体験</h2>
+        <div class="v-body">
+          <p>丁寧に丁寧に細部まで見てくださっている印象です。ありがたいです。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年8月13日 13:34</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">17</p>
+        <h2 class="v-title">瞬時に心を見抜く先生の驚き鑑定</h2>
+        <div class="v-body">
+          <p>瞬時に的確なメッセージを頂けて、ビックリしました。鑑定後の内面の整い方がとても良いです。また宜しくお願い致します。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年8月12日 15:31</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">18</p>
+        <h2 class="v-title">信頼できる先生と納得の充実鑑定体験</h2>
+        <div class="v-body">
+          <p>ほんとに頼りになる先生です</p>
+          <p>内容も十分ありがとうございます</p>
+        </div>
+        <p class="v-meta">男性 ／ 2026年8月10日 17:48</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">19</p>
+        <h2 class="v-title">核心を突く言葉に背中を押される鑑定体験</h2>
+        <div class="v-body">
+          <p>先生をひと目みた時、その綺麗な目に吸い込まれて不思議な気持ちになりました。</p>
+          <p>凄く真摯に向き合って、丁寧に視ていただきました。</p>
+          <p>核心をついたお言葉、今までの出来事が腑に落ちました。</p>
+          <p>凄く前向きな気持ちになり、一歩踏み出してみようと思えるようになりました。</p>
+          <p>本当に感謝です！！</p>
+          <p>ありがとうございました。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年8月9日 5:34</p>
+      </article>
+      <article class="voice-item">
+        <p class="v-no" aria-hidden="true">20</p>
+        <h2 class="v-title">ズバリ的中の鑑定に驚き！予約必須です</h2>
+        <div class="v-body">
+          <p>いつもすぐ答えが帰ってきます</p>
+          <p>サクサクで助かります</p>
+          <p>内容も鋭く当たってました</p>
+          <p>素敵な先生</p>
+        </div>
+        <p class="v-meta">男性 ／ 2026年8月8日 11:37</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">21</p>
+        <h2 class="v-title">サクサク占いが心地よい！またお願いしたくなる先生</h2>
+        <div class="v-body">
+          <p>先程は鑑定ありがとうございました</p>
+          <p>サクサクといろんなカードでみていただき私の好きな鑑定でした</p>
+          <p>またなにかありましたら</p>
+          <p>先生にお願いしようと思います</p>
+        </div>
+        <p class="v-meta">女性 27歳 ／ 2026年8月6日 18:43</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">22</p>
+        <h2 class="v-title">親身でスピーディ！業界経験者ならではの安心鑑定</h2>
+        <div class="v-body">
+          <p>口コミどおりサクサク鑑定していただきました。</p>
+          <p>私が目標としている業界に詳しかったので、とても親身に具体的なアドバイスをしていただけました。</p>
+          <p>今日言っていただいたことが起こることを楽しみに進めて行こうと思います。</p>
+          <p>また良いご報告ができる事を楽しみに頑張ります。</p>
+          <p>今日は、ホントにありがとうございました。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年8月6日 14:38</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">23</p>
+        <h2 class="v-title">鳥肌が立つほど当たる鑑定、圧巻の的中率</h2>
+        <div class="v-body">
+          <p>占いは色々と経験しましたが、こんに凄い先生に出会えたのは初めて。</p>
+          <p>カードと霊感で現状や過去を次々と言い当てられ、当たり過ぎて思わず鳥肌が立ちました。</p>
+          <p>鑑定のテンポもとても良くて、時間効率も良い。</p>
+          <p>本当に心から頼れる占い師さんです。</p>
+        </div>
+        <p class="v-meta">53歳 ／ 2026年8月6日 14:36</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">24</p>
+        <h2 class="v-title">またも的中！先生の未来予測がズバリ的中</h2>
+        <div class="v-body">
+          <p>またもや的中！現状分析から、これから起きそうな事など驚く程的中してました。先生の近未来予想と的確なアドバイスのおかげでこれからの展開への期待が高まります♪</p>
+          <p>またお伺いします。引き続きお願い致します</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年8月5日 16:03</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">25</p>
+        <h2 class="v-title">ズバリ視える！的確アドバイスに驚きの連続</h2>
+        <div class="v-body">
+          <p>とても優しくて可愛くて話しやすい方です。話をしているだけで浄化されているような不思議な感覚にを感じます。こちらが言わなくても本当に視えているようで、的確なアドバイスにいつも驚いています。</p>
+        </div>
+        <p class="v-meta">男性 ／ 2026年8月5日 3:48</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">26</p>
+        <h2 class="v-title">先生の的確鑑定で悩みがすっきり解決</h2>
+        <div class="v-body">
+          <p>非常に当たっていただけでなく、的確に問題解決へ導いてくださり感謝しています。</p>
+          <p>こちらの話を丁寧に聞いてくださり、またその状況をすぐに本質まで理解される大変頭の良い先生でいらっしゃいます。</p>
+          <p>また是非鑑定して頂きたいです。</p>
+          <p>どうもありがとうございました。</p>
+        </div>
+        <p class="v-meta">女性 40歳 ／ 2026年8月4日 19:50</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">27</p>
+        <h2 class="v-title">鋭い鑑定が光る先生の実力</h2>
+        <div class="v-body">
+          <p>わかりやすくスピーディーで鋭かったです</p>
+          <p>またよろしくお願いします</p>
+        </div>
+        <p class="v-meta">男性 ／ 2026年8月4日 11:54</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">28</p>
+        <h2 class="v-title">スピーディーで迷い解消！先生の鑑定が評判</h2>
+        <div class="v-body">
+          <p>先生はさくさく鑑定早いです(*&#x27;▽&#x27;*)</p>
+          <p>おすすめの先生！！</p>
+          <p>また伺います。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年7月31日 20:52</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">29</p>
+        <h2 class="v-title">鳥肌が立つほど的確なカード展開！先生</h2>
+        <div class="v-body">
+          <p>次から次へと見事なカードさばきで展開されていき、ワクワクドキドキが止まりませんでした！</p>
+          <p>結果も、良いも悪いもあげさげなくありのままに伝えてくださるので、信頼できる先生です。</p>
+          <p>全てのカードの展開が綺麗に繋がっていて、まさに「鳥肌鑑定」でした。</p>
+          <p>ソウルメイトカードが出たので長期戦でも頑張れそうです笑　ありがとうございます</p>
+          <p>とても可愛らしくて話しやすい雰囲気の先生なので、またぜひお願いしたいです。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年7月31日 9:47</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">30</p>
+        <h2 class="v-title">スピーディーかつ鋭い先生の鑑定</h2>
+        <div class="v-body">
+          <p>鑑定がとても早く鋭かったです</p>
+          <p>未来に希望も</p>
+          <p>またよろしくお願いします</p>
+        </div>
+        <p class="v-meta">男性 ／ 2026年7月30日 11:41</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">31</p>
+        <h2 class="v-title">不安もスッキリ！先生の的確鑑定</h2>
+        <div class="v-body">
+          <p>もっと早く出会いたかったです。彼氏について占ってもらいました。20分延長してしまいました😊</p>
+          <p>本当にあげ鑑定せず客観的に見てくれ、言葉をそのまま伝えてくれました。占いもスピーディーで聞きたいことを全て聞き終えました笑。不安だと思ってたこともアドバイスをきちんとくれるし、お話もしっかり聞いてくれて、無駄がないです！占いが大好きな私からすると本当にすごいです笑</p>
+          <p>彼に対して言いたいことや、内側まで読んでくれる先生に本当に感謝しかありません。カードの読み方も一つ一つ教えてくれて、先生の大丈夫だよ！が本当に大丈夫なんだってスッキリしたした☺️</p>
+          <p>しょうじきファンはまだまだあるけれど、自分らしく彼と向き合っていきます！</p>
+          <p>長々とすみません！</p>
+          <p>本当に感謝しかありません！</p>
+        </div>
+        <p class="v-meta">女性 26歳 ／ 2026年7月29日 21:39</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">32</p>
+        <h2 class="v-title">サクサク進行でズバリ的中の実力派鑑定</h2>
+        <div class="v-body">
+          <p>限られた時間で手際よくサクサク鑑定で良い。</p>
+          <p>言われた事がことごとく的中しました。</p>
+          <p>凄腕鑑定士さんでした。また、お願いします。</p>
+        </div>
+        <p class="v-meta">男性 ／ 2026年7月15日 17:18</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">33</p>
+        <h2 class="v-title">心軽やかに楽しい時間を過ごせる先生</h2>
+        <div class="v-body">
+          <p>楽しく軽快な欽定でした✨ステキな先生です💛</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年7月8日 8:43</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">34</p>
+        <h2 class="v-title">スピーディな鑑定で納得のアドバイス体験</h2>
+        <div class="v-body">
+          <p>今日初めて先生に占って頂きました。</p>
+          <p>タロットが、凄く早く答えを出してくれて納得です</p>
+          <p>これからもお願いしたい先生です有難うございました🙇‍♀️</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年7月7日 15:46</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">35</p>
+        <h2 class="v-title">先生の深い鑑定で心の曇りが晴れる</h2>
+        <div class="v-body">
+          <p>先生の写真、シャーマンの血筋ということで、ピンときて、鑑定していただきました。ありがとうございました。鑑定延長してしまいました。</p>
+          <p>交際相手との</p>
+          <p>婚期を相談し、</p>
+          <p>対策方法まで、考えて下さり、納得いくように、ふかぼりしてくれたり、</p>
+          <p>心のモヤモヤ解決し、行動できました！相談したい</p>
+          <p>相手の、名前、呼び名だけで、占っていただけます。とてもお話ししやすい先生ですよ。</p>
+        </div>
+        <p class="v-meta">女性 52歳 ／ 2026年7月1日 13:28</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">36</p>
+        <h2 class="v-title">カードが示した未来が現実に！驚きの的中体験</h2>
+        <div class="v-body">
+          <p>仕事の事をみていただきカードで占っていただいた通りになってビックリしました！</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年7月1日 11:19</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">37</p>
+        <h2 class="v-title">先生の鑑定、驚きの的中力でした</h2>
+        <div class="v-body">
+          <p>昨日初鑑定ありがとうございます。噂通りとても鑑定早くて、世間話や主観もせず、寄り添っていただきました。何も情報出してないのに、相手の性格や過去が全部当たってて、これからの事もきっと当たってるんだろうなぁと確信しました。プロフィールの写真と違って、実際は、もっと可愛くてナチュラルでした。話し方も丁寧で、深掘りも説明がわかりやすく、もっと早く先生に出会っていたかったです。来月、彼の動きがとても楽しみです。ありがとうございます！また、進展ありましたら、ご連絡したいです。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年6月24日 10:56</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">38</p>
+        <h2 class="v-title">スッキリ短時間で答えが見える鑑定体験</h2>
+        <div class="v-body">
+          <p>先生はサクサク分かりやすくて</p>
+          <p>だらだら話さないのですごいです！</p>
+          <p>完結！！</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年6月22日 19:12</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">39</p>
+        <h2 class="v-title">的確な鑑定で心がスッと軽くなる体験</h2>
+        <div class="v-body">
+          <p>先程はご鑑定ありがとうございました。</p>
+          <p>電波が悪く最後お礼もお伝えできず申し訳ありませんでした。</p>
+          <p>相手の性質が本当にその通りで、言っていただくことによってちょっと諦めもつきました笑</p>
+          <p>関係性もお話ししていないのに名前だけで見てくださいます。</p>
+          <p>アドバイスも腑に落ちるのでありがたいです。</p>
+          <p>またお願いします。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年6月6日 11:23</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">40</p>
+        <h2 class="v-title">素早い鑑定で悩みもすぐに解消しました</h2>
+        <div class="v-body">
+          <p>先生先日は電話鑑定ありがとうございました。</p>
+          <p>また、サクサク鑑定してくださいね、</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年6月5日 17:13</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">41</p>
+        <h2 class="v-title">スピーディなカード鑑定で悩みすっきり</h2>
+        <div class="v-body">
+          <p>先生はカード裁きはやくてたすかります。</p>
+          <p>ありがとうございました。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年5月15日 17:05</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">42</p>
+        <h2 class="v-title">サクサク明快！先生の凄腕鑑定が光る</h2>
+        <div class="v-body">
+          <p>先生！！サクサク鑑定はやくて</p>
+          <p>とってもすごい！！</p>
+          <p>いきなり彼の気持ちをきいても答えてくださるし😊</p>
+          <p>隠れた凄腕の鑑定先生です。</p>
+          <p>歴が長いからってすごいとは限りません。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年5月12日 5:55</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">43</p>
+        <h2 class="v-title">気持ちに寄り添う先生の深層心理鑑定</h2>
+        <div class="v-body">
+          <p>初めてでしたが、カードを次々と引いて気持ちや状況をさくさくとおっしゃっていただき、深層心理を知れた感じでした。</p>
+          <p>また、見ていただきたいなと思う先生でした。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年5月11日 11:21</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">44</p>
+        <h2 class="v-title">いつもいい気付きをあたえてくださいます！</h2>
+        <div class="v-body">
+          <p>とても話しやすい先生ですし、いつもいい気付きをあたえてくださいます！</p>
+          <p>そうなんだろうな、ということをおっしゃるので、いつもびっくりします。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年4月30日 18:23</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">45</p>
+        <h2 class="v-title">何も話してないのに、誰にも言っていないことまで当てられてびっくりしました。</h2>
+        <div class="v-body">
+          <p>何も話してないのに、誰にも言っていないことまで当てられてびっくりしました。</p>
+          <p>それを踏まえてためになることを言っていただき心が軽くなりました！</p>
+          <p>これからの進むべき道が見えました。</p>
+          <p>ありがとうございました。</p>
+        </div>
+        <p class="v-meta">男性 24歳 ／ 2026年4月30日 2:06</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">46</p>
+        <h2 class="v-title">初手で悩みを見抜かれ鳥肌がたちました！</h2>
+        <div class="v-body">
+          <p>先生に見ていただき、初手で悩みを見抜かれ鳥肌がたちました！</p>
+          <p>アドバイスも頂き、気持ちが軽くなりました！</p>
+        </div>
+        <p class="v-meta">男性 24歳 ／ 2026年4月30日 2:06</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">47</p>
+        <h2 class="v-title">心に寄り添う丁寧な説明がうれしい先生</h2>
+        <div class="v-body">
+          <p>先生！先日はなかながありがとうございました。</p>
+          <p>先生は説明がわかりやすく、ありがたかったです。</p>
+          <p>またうかがいますね。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年4月28日 16:51</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">48</p>
+        <h2 class="v-title">カード通りの結果に驚き！一枚引き鑑定で叶った再会</h2>
+        <div class="v-body">
+          <p>日曜日に彼に声をかけたら会うことができました！</p>
+          <p>先生のカードどおりになりました。</p>
+          <p>先生はカードを一枚引いてポンポン結果をだすので</p>
+          <p>すごいです！！</p>
+          <p>占いけっこういっていますが、一枚びきをメインにしている先生は今までに先生で二人目です！！</p>
+          <p>細か説明も淡々としていただけるので、私にはぷったりですし、彼のこころの奥底を？教えていただけたのでよかったです。感謝</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年4月19日 17:17</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">49</p>
+        <h2 class="v-title">深層心理に寄り添う丁寧な鑑定が魅力</h2>
+        <div class="v-body">
+          <p>彼の深層心理を細かくおしえてくれて、解決策も</p>
+          <p>おしえてくれて、とてもよい先生です。</p>
+          <p>また行きますね(*&#x27;▽&#x27;*)</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年4月18日 15:17</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">50</p>
+        <h2 class="v-title">ズバリ見抜く先生の信頼鑑定</h2>
+        <div class="v-body">
+          <p>あまり内容についてお伝えしていないのに、先生のおっしゃることはとてもよくわかるので、信頼性がありました。また、どうすればいいのか、どうしたら希望通りになれるのかについて、具体的にみて、教えていただきました。何人もの占い師さんに占っていただいていますが、このよう先生は初めてです。その通りに動いてみようと思います。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年4月16日 21:16</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">51</p>
+        <h2 class="v-title">迷いを晴らす60分！納得の充実鑑定体験</h2>
+        <div class="v-body">
+          <p>初めて鑑定をしていただきました。60分鑑定をしていただきましたが、気になっていることに対してさくさく占っていただき、60分間たくさんの結果を聞くことができました！とても満足してます！迷っている方や不安がある方はこちらの先生に占っていただければ、間違いなしです！</p>
+        </div>
+        <p class="v-meta">男性 30歳 ／ 2026年4月16日 12:33</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">52</p>
+        <h2 class="v-title">先生に伝わる心、驚きの的中体験</h2>
+        <div class="v-body">
+          <p>普通の人(普通の占い師さん)には、なかなか理解しがたい私たちの話を先生はスムーズに理解してくだり、彼とその周りの方々の言葉を伝えてもらう不思議な体験ができました。彼が言っていた事と重なるので先生の能力に驚かされました。本当にありがとうございます。また視ていただきたいです。宜しくお願いいたします。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年4月16日 11:19</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">53</p>
+        <h2 class="v-title">他とは違う深い鑑定で心に響く体験を</h2>
+        <div class="v-body">
+          <p>電話鑑定したものです。</p>
+          <p>こと細かく彼の気持ちをみてくれて他の先生とは</p>
+          <p>ちがいました！！すごい⤴️⤴️</p>
+          <p>また宜しくお願いします。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年4月14日 2:36</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">54</p>
+        <h2 class="v-title">心に響く言葉で勇気をもらえる鑑定体験</h2>
+        <div class="v-body">
+          <p>しっくり来ることが多々あり楽しい体験でした。またぜひご相談させてください。ありがとうございました。</p>
+        </div>
+        <p class="v-meta">男性 32歳 ／ 2026年4月12日 18:37</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">55</p>
+        <h2 class="v-title">未来が楽しみになる鑑定体験をあなたに</h2>
+        <div class="v-body">
+          <p>はじめて占っていただきました。</p>
+          <p>占っていただきこの先がどうなるかが楽しみです！</p>
+          <p>聞きたいことが浮かんできたのでまたお願いします。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年3月25日 23:22</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">56</p>
+        <h2 class="v-title">当たりすぎて驚き！先生の的確鑑定</h2>
+        <div class="v-body">
+          <p>当たりすぎて怖かったです！可愛くて優しくていい人でした♡</p>
+          <p>初めての占いだったけどまた来たいと思いました！ありがとうございました！</p>
+        </div>
+        <p class="v-meta">女性 25歳 ／ 2026年3月24日 20:57</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">57</p>
+        <h2 class="v-title">丁寧なカード鑑定で心に寄り添う時間</h2>
+        <div class="v-body">
+          <p>複数のカードで鑑定いただけます。</p>
+          <p>点と点を線で結び、結果を深堀りしていただきました。</p>
+          <p>先生も結果を見つけだし、喜んでいる所が親身さを感じました。</p>
+          <p>結果はこれからですが、人気が出る方だと思います。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年3月16日 22:19</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">58</p>
+        <h2 class="v-title">多彩なカードで核心へ導く新発見の時間</h2>
+        <div class="v-body">
+          <p>いろいろなカードを使って短時間で深掘りしてくださいました。占って頂いたことをきっかけに、大事なことに気づくことができ、帰りにはとても前向きな気持ちになれました！</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年3月15日 20:30</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">59</p>
+        <h2 class="v-title">先生、驚きの的中率で悩み解消へ</h2>
+        <div class="v-body">
+          <p>長年片思い中の彼の事を占っていただいたのですが、「どうしてそんなに彼のことが解像度高く分かるの！？」と驚いてしまいました！</p>
+          <p>先生から「こんなに頑固な人初めて見た」と言われた時は思わず笑ってしまいました。</p>
+          <p>そんな彼から1週間LINEの返信がなく、もう私と話したくないのかな…と不安な日々を送っていました。</p>
+          <p>「返信しろって念は送ってみるけど、この彼だと心のブロック強いから返事は月末になりそうかも…とりあえず飛ばすだけ飛ばしてみるね」と仰っていただき、なんとその日の夜に返信が来たんです！</p>
+          <p>そして直接会って話すことができ、彼が素直に謝ってくれて😭</p>
+          <p>そこで私も、そろそろ私との関係性について考えて欲しい！と言う事ができました！</p>
+          <p>本当にありがとうございます！また絶対伺います！！</p>
+        </div>
+        <p class="v-meta">女性 36歳 ／ 2026年3月14日 10:30</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">60</p>
+        <h2 class="v-title">私の信頼できる占い師さんのひとりです。</h2>
+        <div class="v-body">
+          <p>お礼メールもお写真も含めて、占いの結果のお話も織り交ぜてくださるので、見返しもできますし、お優しい言葉もいただけたりしてとても嬉しいです。</p>
+          <p>たくさんの方に見てもらってきましたが、私の信頼できる占い師さんのひとりです。</p>
+          <p>あと大切なことなのですが、だらだらと会話をせず、聞きたいことを的確にお話くださります。なので、毎回たくさん質問をしてしまいます(笑)</p>
+          <p>この度もありがとうございました</p>
+          <p>またお世話になりたいと思いますので、これからも宜しくお願いします。(続く)</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2026年3月10日 21:34</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">61</p>
+        <h2 class="v-title">パーフェクト鑑定！先生の的確リーディング</h2>
+        <div class="v-body">
+          <p>初めて占っていただきました❗</p>
+          <p>パーフェクトです🤩</p>
+          <p>カード一枚一枚の鑑定結果の語彙力に感動しました😊</p>
+          <p>凄い先生に巡り合うことができ感謝します。</p>
+          <p>またよろしくお願いいたします🥰</p>
+        </div>
+        <p class="v-meta">女性 ／ 2026年3月9日 1:46</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">62</p>
+        <h2 class="v-title">先生の鑑定、ズバリ核心を突かれ感動</h2>
+        <div class="v-body">
+          <p>いただいたメッセージに添付されていたカードの多さから、あらゆる角度で自発的に鑑定くださっていた事が分かって、その情報量の多さと正確さに改めて敬服を隠せません…！</p>
+          <p>話は途切れることなく、大切なお言葉だけをズバリ伝えてくださるので、ついついこちらもおしゃべりが過ぎてしまいましたが…追っていただいたメッセージに並んだ金言にはしみじみ心に沁みいるものでした。</p>
+          <p>お電話では楽しく時間が過ぎましたが、メッセージで涙がホロリしてしまったのは初めての経験です。</p>
+          <p>心に寄り添ってくださり、ありがとうございました。またどうぞ、よろしくお願いいたします。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2025年10月26日 20:06</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">63</p>
+        <h2 class="v-title">仕事の悩みに的確な鑑定！先生の実力</h2>
+        <div class="v-body">
+          <p>鑑定して頂きありがとうございました。</p>
+          <p>仕事の合間の短時間でしたが仕事の事で的確に</p>
+          <p>視てもらえました。</p>
+          <p>お礼メールにもしっかりと記載して頂き見返すのに助かります。</p>
+          <p>また次回も宜しくお願い致します。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2025年10月20日 9:18</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">64</p>
+        <h2 class="v-title">驚くほど当たる先生の未来リーディング</h2>
+        <div class="v-body">
+          <p>いつもありがとうございます。</p>
+          <p>たまたまのご縁で占っていただいきました。カードリーディングもサクサク読んでいただきました。実際に日が経ってその通りになっていてちょっと驚いています。</p>
+          <p>また占っていただきたいので、ぜひ次回もよろしくお願いします(*^^*)</p>
+        </div>
+        <p class="v-meta">女性 ／ 2025年10月17日 8:57</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">65</p>
+        <h2 class="v-title">心の奥まで導く先生の深層カード鑑定</h2>
+        <div class="v-body">
+          <p>恋愛で占ってもらいました。相手の気持ちだけでなく、その時の自分の深層意識までカードで引いてくれて、自分でも気付かなかった事とかも深掘りして教えてくれました。色々なカードを使って私が納得するまで引いてくださっていつも本当に感謝してます！指名するべきおすすめの先生です♡</p>
+        </div>
+        <p class="v-meta">女性 22歳 ／ 2025年9月3日 22:30</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">66</p>
+        <h2 class="v-title">鋭いカードリーディングで心が晴れる鑑定</h2>
+        <div class="v-body">
+          <p>カードから読み解く力にとても長けており、何を聞いても鋭く答えてくれて、スッキリした気持ちで終えることができました。</p>
+          <p>またぜひよろしくお願いします。</p>
+        </div>
+        <p class="v-meta">女性 ／ 2025年9月3日 14:21</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">67</p>
+        <h2 class="v-title">的確な鑑定で迷いが晴れる先生</h2>
+        <div class="v-body">
+          <p>話下手の私の相談にも的確に相談に乗っていただきました。</p>
+          <p>ハッキリと丁寧にアドバイスを下さるので迷いがなくなり答えが出てありがとうございました。</p>
+          <p>また、宜しくお願い致します</p>
+        </div>
+        <p class="v-meta">女性 ／ 2025年8月29日 15:29</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">68</p>
+        <h2 class="v-title">先生の鋭い読み取りに驚き感動</h2>
+        <div class="v-body">
+          <p>先生には、私が信神深いのを、伝えていないのに、先生から信神深い行動はこのまま続けて下さいと言われ、先生は人の行いを読み取る間違いのない先生です。私は浅草寺の檀家で年に何回かいって五重ノ塔に行き、浄土真宗東本願寺に行き盂蘭盆供養に行き氏神様には何回も行き、先生はその行動を理解して下さり有難いです。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2025年8月22日 20:09</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">69</p>
+        <h2 class="v-title">的確なアドバイスで心が軽くなる時間</h2>
+        <div class="v-body">
+          <p>本日は鑑定ありがとうございました。祖母と母といとこの事を相談しましたが、親身になって話を聞いて頂き共感もして下さったのでモヤモヤした気持ちがすごくスッキリしました。あと的を得たアドバイスわ背中を押して頂きありがとうございます。元気になりました。またお話ししたいと思いました。</p>
+        </div>
+        <p class="v-meta">女性 36歳 ／ 2025年8月22日 16:06</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">70</p>
+        <h2 class="v-title">先生だけが時期まで的中した驚きの鑑定</h2>
+        <div class="v-body">
+          <p>なやんで複数人の先生に同じことを伺ったのですが、先生だけが連絡の時期など当たりました</p>
+        </div>
+        <p class="v-meta">女性 ／ 2025年8月22日 16:03</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">71</p>
+        <h2 class="v-title">的確なアドバイスが光る先生の占い</h2>
+        <div class="v-body">
+          <p>とても話しやすい先生で、仕事の件でいろいろと占って頂き、４種類のタロットで状況を調べて下さり、とても的確で納得するお話しで、また、伺います。ありがとうございます。</p>
+        </div>
+        <p class="v-meta">男性 ／ 2025年8月22日 14:20</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">72</p>
+        <h2 class="v-title">先生の鑑定が驚くほど的中しました</h2>
+        <div class="v-body">
+          <p>すごいです！私の状況 周りの状況どういう動きをしているとか全部当たってました！</p>
+          <p>検定結果 アドバイスに 深く感嘆させられました。</p>
+          <p>非常に 能力の高い先生です。ありがとうございます。</p>
+        </div>
+        <p class="v-meta">お客様 ／ 2025年8月18日 20:25</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">73</p>
+        <h2 class="v-title">先生の優しい導きで婚活に自信が持てました</h2>
+        <div class="v-body">
+          <p>婚活が上手くいかずに悩んでいます。</p>
+        </div>
+        <p class="v-meta">男性 46歳 ／ 2025年8月18日 18:55</p>
+      </article>
+      <article class="voice-item folded">
+        <p class="v-no" aria-hidden="true">74</p>
+        <h2 class="v-title">穏やかな語り口と鋭い洞察で安心相談</h2>
+        <div class="v-body">
+          <p>話し方が穏やかで話しやすい先生です。本質をつくようなことを言われ、納得の結果でした。</p>
+        </div>
+        <p class="v-meta">女性 ／ 投稿日時の記載なし</p>
+      </article>
+    </div>
+    <div class="more-area">
+      <button type="button" class="more-btn" id="moreBtn">もっと見る</button>
+      <p class="end-note" id="endNote" tabindex="-1" hidden>お客様の声は以上です。ありがとうございました。</p>
+      <p class="more-status" id="moreStatus" aria-live="polite"></p>
+    </div>
+
+    <!-- ご感想の簡易入力フォーム（Googleフォームとは別の入口）。
+         送信内容は既存Googleフォームの回答として蓄積される（下のscript参照）。
+         新規回答は管理シートに公開フラグ「非公開」で入り、内容確認・承認後に
+         「公開」へ変えると「公開用（HP連携）」タブに抽出され、HPへ反映される。
+         このプロトタイプでは送信直後の即時表示はせず、確認のうえ掲載する。 -->
+    <section class="write-form" aria-labelledby="writeTitle">
+      <p class="eyebrow" style="color:var(--wine)">WRITE A REVIEW</p>
+      <h2 id="writeTitle">ご感想を書く</h2>
+      <p class="write-lead">鑑定を受けてくださった方へ。いただいたご感想は、内容を確認のうえ、このページに掲載させていただきます。<b>本名は書かないでください</b>（イニシャルやニックネームで大丈夫です）。</p>
+
+      <form id="reviewForm" novalidate>
+        <div class="field">
+          <label for="fName">掲載名<span class="req">必須</span></label>
+          <p class="hint">イニシャル・ニックネーム可。本名は書かないでください。</p>
+          <input type="text" id="fName" name="name" autocomplete="off" maxlength="40" placeholder="例：Aさん">
+          <p class="field-error" id="eName" role="alert">掲載名を入力してください。</p>
+        </div>
+
+        <div class="field">
+          <label for="fGenre">相談ジャンル<span class="req">必須</span></label>
+          <select id="fGenre" name="genre">
+            <option value="">選択してください</option>
+            <option value="恋愛・人間関係">恋愛・人間関係</option>
+            <option value="仕事・転職・経営">仕事・転職・経営</option>
+            <option value="自己分析・生きづらさ">自己分析・生きづらさ</option>
+            <option value="その他">その他</option>
+          </select>
+          <p class="field-error" id="eGenre" role="alert">相談ジャンルを選択してください。</p>
+        </div>
+
+        <div class="field">
+          <label for="fBody">ご感想<span class="req">必須</span></label>
+          <p class="hint">自由にお書きください。第三者の個人情報（お名前・連絡先など）は含めないでください。</p>
+          <textarea id="fBody" name="body" rows="6" maxlength="2000" placeholder="鑑定を受けてみて、感じたことをそのままお書きください。"></textarea>
+          <p class="field-error" id="eBody" role="alert">ご感想を入力してください。</p>
+        </div>
+
+        <div class="consent">
+          <label for="fConsent">
+            <input type="checkbox" id="fConsent" name="consent" aria-label="ホームページへの掲載に同意し、内容に第三者の個人情報が含まれていないことを確認しました">
+            <span>ホームページへの掲載に同意し、内容に第三者の個人情報が含まれていないことを確認しました<span class="req" style="font-size:11px;letter-spacing:.14em;color:#FFF8EC;background:var(--crimson);border-radius:999px;padding:2px 9px;margin-left:10px;vertical-align:2px">必須</span></span>
+          </label>
+          <p class="field-error" id="eConsent" role="alert">掲載への同意と確認のチェックが必要です。</p>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">ご感想を送信する</button>
+        <p class="form-status" id="formStatus" aria-live="polite"></p>
+      </form>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="f-brand">鳳禮零七</div>
+    <div class="f-latin">UYAMAI RENA — OFFICIAL SITE</div>
+    <br>
+    <a class="btn btn-ghost" href="../index.html"><span class="arr">←</span> 公式サイトへ戻る</a>
+    <p class="copy">© 鳳禮零七 / UYAMAI RENA</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // Press feedback on pointer-down (respond on press, not release; no bounce)
+  document.querySelectorAll('.btn,.back,.more-btn,.submit-btn').forEach(function(b){
+    b.addEventListener('pointerdown',function(){b.classList.add('pressed');});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(ev){
+      b.addEventListener(ev,function(){b.classList.remove('pressed');});
+    });
+  });
+
+  // Show 20 at a time; the rest unfold on demand
+  var items=Array.prototype.slice.call(document.querySelectorAll('.voice-item'));
+  var btn=document.getElementById('moreBtn');
+  var status=document.getElementById('moreStatus');
+  var endNote=document.getElementById('endNote');
+  var BATCH=20;
+  function visibleCount(){
+    return items.filter(function(el){return !el.classList.contains('folded');}).length;
+  }
+  function update(){
+    var n=visibleCount();
+    status.textContent=n+' / '+items.length+'件を表示中';
+    if(n>=items.length){
+      btn.hidden=true;
+      endNote.hidden=false;
+    }
+  }
+  btn.addEventListener('click',function(){
+    var folded=items.filter(function(el){return el.classList.contains('folded');});
+    folded.slice(0,BATCH).forEach(function(el){
+      el.classList.remove('folded');
+      el.classList.add('shown');
+    });
+    update();
+    if(btn.hidden){endNote.focus({preventScroll:true});}
+  });
+  update();
+
+  // ご感想の簡易入力フォーム → 既存Googleフォームの回答として蓄積する。
+  // 管理シートでは公開フラグ「非公開」で入り、承認後に「公開」へ変えると
+  // 「公開用（HP連携）」タブ経由でHPに反映される。ここでは即時表示しない。
+  var form=document.getElementById('reviewForm');
+  var fName=document.getElementById('fName');
+  var fGenre=document.getElementById('fGenre');
+  var fBody=document.getElementById('fBody');
+  var fConsent=document.getElementById('fConsent');
+  var submitBtn=document.getElementById('submitBtn');
+  var formStatus=document.getElementById('formStatus');
+  var sending=false;
+
+  function setError(input,errId,on){
+    document.getElementById(errId).classList.toggle('show',on);
+    if(on){input.setAttribute('aria-invalid','true');}
+    else{input.removeAttribute('aria-invalid');}
+    return !on;
+  }
+  function validate(){
+    var ok=true, first=null;
+    var checks=[
+      [fName,'eName',fName.value.trim()!==''],
+      [fGenre,'eGenre',fGenre.value!==''],
+      [fBody,'eBody',fBody.value.trim()!==''],
+      [fConsent,'eConsent',fConsent.checked]
+    ];
+    checks.forEach(function(c){
+      if(!setError(c[0],c[1],!c[2])){ok=false;if(!first)first=c[0];}
+    });
+    if(first)first.focus();
+    return ok;
+  }
+  [fName,fGenre,fBody,fConsent].forEach(function(el){
+    el.addEventListener('input',function(){
+      el.removeAttribute('aria-invalid');
+      var err=document.getElementById('e'+el.id.slice(1));
+      if(err)err.classList.remove('show');
+    });
+    el.addEventListener('change',function(){
+      el.removeAttribute('aria-invalid');
+      var err=document.getElementById('e'+el.id.slice(1));
+      if(err)err.classList.remove('show');
+    });
+  });
+
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    if(sending)return;
+    formStatus.className='form-status';
+    formStatus.textContent='';
+    if(!validate())return;
+
+    sending=true;
+    submitBtn.disabled=true;
+    submitBtn.textContent='送信中…';
+
+    var data=new URLSearchParams();
+    data.append('entry.756791367',fName.value.trim());
+    data.append('entry.981715867',fGenre.value);
+    data.append('entry.799314357',fBody.value.trim());
+    data.append('entry.449140220','その他');
+    data.append('entry.1757600246','鳳禮零七のホームページへの掲載に同意します');
+    data.append('entry.1021835652','そのまま掲載してください');
+    data.append('entry.1603228629','ご感想は私自身の体験に基づくもので、掲載名・内容に第三者の個人情報が含まれていないことを確認しました');
+
+    fetch('https://docs.google.com/forms/d/e/1FAIpQLSc2IGQjtAXP1XUtTURNRb9FEoi4nk8Rix29_NAYoAwVt0CKXw/formResponse',{
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body:data.toString()
+    }).then(function(){
+      form.reset();
+      submitBtn.textContent='送信しました';
+      formStatus.className='form-status show ok';
+      formStatus.innerHTML='<b>ありがとうございました。</b>内容を確認のうえ、掲載させていただきます。';
+      formStatus.scrollIntoView({behavior:'smooth',block:'center'});
+    }).catch(function(){
+      sending=false;
+      submitBtn.disabled=false;
+      submitBtn.textContent='ご感想を送信する';
+      formStatus.className='form-status show ng';
+      formStatus.textContent='送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。';
+    });
+  });
+})();
+</script>
+</body>
+</html>
